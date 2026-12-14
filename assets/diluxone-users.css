@@ -1,0 +1,1463 @@
+/**
+ * The plugin styles.
+ *
+ * A users plugin lands on any site, with any theme, and what it draws —
+ * forms, panels, lists, buttons — has to read the same everywhere. That is
+ * why there are real components here and not four loose rules.
+ *
+ * The only way for them ALSO not to clash is for the site to be able to
+ * change them without rewriting them. Hence the system:
+ *
+ *   1. Everything visual comes from `--diluxone-users-*` custom properties,
+ *      declared exactly once, below.
+ *   2. The components never write a literal colour or radius: they use those
+ *      properties.
+ *   3. A site with a design of its own copies neither this sheet nor turns it
+ *      off: it redefines the properties, pointing them at its own tokens, and
+ *      everything falls into place.
+ *
+ * Measurements inherit from the theme where it makes sense — typeface and
+ * font size — so the block does not look pasted in from somewhere else.
+ */
+
+:root {
+	--diluxone-users-font: inherit;
+	--diluxone-users-radius: 12px;
+	--diluxone-users-radius-sm: 8px;
+	--diluxone-users-control-h: 46px;
+	--diluxone-users-border-w: 1px;
+	--diluxone-users-gap: 16px;
+
+	--diluxone-users-surface: #ffffff;
+	--diluxone-users-surface-alt: #f5f6f8;
+	--diluxone-users-border: #e2e5ec;
+	--diluxone-users-text: #16181d;
+	--diluxone-users-muted: #626a7a;
+
+/* The accent is split in two because they are two different jobs: a link
+	   colour has to read ON TOP OF the background, and a button colour has to
+	   read UNDERNEATH its own text. In dark mode a site usually lightens the
+	   first and leaves the second alone; with a single token, the button ended
+	   up pale lavender with white letters. */
+	--diluxone-users-accent: #2b59d6;
+	--diluxone-users-accent-bg: var(--diluxone-users-accent);
+	--diluxone-users-accent-ink: #ffffff;
+	/* The accent with the volume down: the ground behind a washed badge, the
+	   circle around the envelope, the row of the session you are on. It is
+	   derived and not a fourth colour to keep in step — a site that changes
+	   the accent gets this one changed with it. */
+	--diluxone-users-accent-soft: color-mix(in srgb, var(--diluxone-users-accent) 12%, transparent);
+	--diluxone-users-ok: #0f7b4f;
+	--diluxone-users-danger: #b3261e;
+	--diluxone-users-danger-ink: #ffffff;
+}
+
+/* ── The measurements a site changes ─────────────────────────────────────
+ *
+ * Colours were tokens from the first day; measurements were not, and every
+ * site that wanted its own spacing had to write a selector for it. That is
+ * what broke the account menu: a site wrote a gap for the menu under one
+ * shape of the area, meaning "the tab bar", because at the time that shape
+ * implied a row of tabs. When the menu learnt to go down the side, the rule
+ * was still true to the letter and no longer true to the intention: 36px of
+ * gap and 20px of padding, stacked, is a hundred pixels between items.
+ *
+ * A value applies in every state. A selector makes a claim about which states
+ * exist, and that claim expires the next time the plugin grows one. So:
+ * everything a site is likely to want is a property it can set, and it can be
+ * set anywhere above the area — on `:root`, on the page, on the block.
+ *
+ * None of them are declared here on purpose. Each one is read where it is
+ * used with the default for that place — `var(--diluxone-users-nav-gap, 4px)`
+ * beside the tabs and `var(--diluxone-users-nav-gap, 2px)` down the side — so
+ * the plugin's own defaults can differ per shape while a site that sets the
+ * property once wins in all of them. Declaring them here would shadow that.
+ *
+ *   --diluxone-users-read        The reading column, when the content is
+ *                                held to one.                          980px
+ *
+ * The width and the gutter of the area's rows are NOT here. They are asked
+ * from Design → Account area, and the rule that applies them is printed only
+ * when they have an answer — see diluxone_users_account_css(). A rule here
+ * with a neutral default would beat a site that had already lined those rows
+ * up with its own grid, because this sheet loads after the site's and
+ * `padding-inline: 0` is a value like any other.
+ *   --diluxone-users-bleed       How far a frame that takes the page over
+ *                                breaks out of the theme's column. Set it
+ *                                to 0 on a site that is already full
+ *                                width.                    calc(50% - 50vw)
+ *   --diluxone-users-header-gap  Between the picture and the name.      18px
+ *   --diluxone-users-avatar      The picture.                           64px
+ *   --diluxone-users-bar-bg      Behind the menu's strip.        transparent
+ *   --diluxone-users-bar-rule    Its rule, whole: `1px solid #ddd`.    none
+ *   --diluxone-users-bar-gap     Under the strip.                       28px
+ *   --diluxone-users-nav-gap     Between menu items.            2 / 4 / 20px
+ *   --diluxone-users-tab-pad     Inside one.                    by the shape
+ *   --diluxone-users-side-w      The side menu's column.     180px … 220px
+ *   --diluxone-users-card-edge   The centred card's edge.  the text, 65%
+ *                                over the surface
+ *   --diluxone-users-field-gap   Between two fields of a form, and the
+ *                                centred card's rhythm.                18px
+ */
+
+/* There is no dark-mode block here, and that is on purpose.
+ *
+ * There was one, following `prefers-color-scheme`, and it was a mistake: dark
+ * mode belongs to the SITE, not to the plugin. A light site viewed from a
+ * system in dark mode ended up with a light page and the plugin panels in
+ * black, with unreadable text on top. And since that block had more
+ * specificity than the properties above, it could not even be overridden by
+ * repointing them.
+ *
+ * A site with a dark mode already knows when it is in the dark — through its
+ * own class, its own switch or its own media query — and its tokens change
+ * there. With the properties pointed at those tokens, this changes with it
+ * and never on its own.
+ */
+
+.diluxone-users,
+.diluxone-users-account {
+	font-family: var(--diluxone-users-font);
+}
+/* The sign-in keeps the plugin's text colour, as it always has. The
+   account area paints no ground unless Design › Account area gives it one (and
+   then the text colour is printed with it): outside its boxes it sits on the
+   theme's page, so it takes the page's text colour and turns with the
+   theme's light and dark schemes. Every box in it sets its own. */
+.diluxone-users { color: var(--diluxone-users-text); }
+
+.diluxone-users *,
+.diluxone-users-login-page,
+.diluxone-users-login-page *,
+.diluxone-users-account * { box-sizing: border-box; }
+
+/* ── Superficies ────────────────────────────────────────────────────── */
+
+.diluxone-users-panel {
+	padding: 22px 24px;
+	margin: 0 0 var(--diluxone-users-gap);
+	background: var(--diluxone-users-surface);
+	border: 1px solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius);
+	color: var(--diluxone-users-text);
+}
+/* The box paints its own ground, so it sets the colour of the text on it too:
+   a theme that colours its headings directly (`html.is-dark h3`, at 0,1,2)
+   beats plain inheritance and would put a white heading on the box's white.
+   This outranks such a rule without !important; text with a colour of its
+   own on purpose is raised to match (the danger box's heading, below). */
+.diluxone-users-account .diluxone-users-panel :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
+/* The same for its links: a theme's `html.is-dark a` would put its dark-scheme
+   link colour (a light one) on the box's white. Buttons drawn as links keep
+   their own ink. */
+.diluxone-users-account .diluxone-users-panel a:not(.diluxone-users-button),
+.diluxone-users-account .diluxone-users-panel a:not(.diluxone-users-button):hover,
+.diluxone-users-account .diluxone-users-panel a:not(.diluxone-users-button):focus { color: var(--diluxone-users-accent); }
+.diluxone-users-panel > :first-child { margin-top: 0; }
+.diluxone-users-panel > :last-child { margin-bottom: 0; }
+
+/* One single size for a box heading, whether it comes from a hand-written h3
+   or from the <summary> of one that opens and closes. Having them differ is
+   what made two boxes side by side look like two different pages. */
+.diluxone-users-panel h3,
+.diluxone-users-panel__title {
+	margin: 0;
+	font-size: 1.32em;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.diluxone-users-panel h3 { margin-bottom: 10px; }
+
+/* What somebody signed out sees on the account page, the hub's door and the
+   join screen: the theme's own ground and type, but kept off the edge of a
+   content column that has no padding of its own (Astra's). */
+.diluxone-users-account--guest { padding: 20px 24px; }
+
+/* ── Boxes that open and close ──────────────────────────────────────── */
+
+details.diluxone-users-panel { padding: 0; }
+.diluxone-users-panel__head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 22px 20px 26px;
+	cursor: pointer;
+	list-style: none;
+}
+/* The little triangle browsers add on their own: it is removed in both
+   dialects, because each one uses its own and both have to be turned off. */
+.diluxone-users-panel__head::-webkit-details-marker { display: none; }
+.diluxone-users-panel__head::marker { content: ''; }
+
+.diluxone-users-panel__title { flex: 1 1 auto; min-width: 0; }
+
+/* The open-and-close control is a button: round, the size of a finger and on
+   the right. A nine-pixel arrow can be neither seen nor tapped. */
+.diluxone-users-panel__arrow {
+	position: relative;
+	flex: 0 0 auto;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--diluxone-users-surface-alt);
+	transition: transform .18s ease, background-color .18s ease;
+}
+/* The tip: two borders turned 45°, the only thing that comes out crisp on
+   any screen and at any zoom. */
+.diluxone-users-panel__arrow::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 11px;
+	height: 11px;
+	border-right: 2.5px solid var(--diluxone-users-text);
+	border-bottom: 2.5px solid var(--diluxone-users-text);
+	transform: translate(-50%, -70%) rotate(45deg);
+}
+details.diluxone-users-panel[open] > .diluxone-users-panel__head .diluxone-users-panel__arrow { transform: rotate(180deg); }
+.diluxone-users-panel__head:hover .diluxone-users-panel__arrow { background-color: color-mix( in srgb, var(--diluxone-users-accent) 16%, var(--diluxone-users-surface-alt) ); }
+.diluxone-users-panel__head:focus-visible { outline: 2px solid var(--diluxone-users-accent); outline-offset: -3px; border-radius: var(--diluxone-users-radius); }
+
+/* A panel's body is a column, so a site putting a form of its own inside one
+   sets the air between its rows with a value instead of a selector on this
+   class. `normal` is the flow's own spacing, which is what it did before. */
+.diluxone-users-panel__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--diluxone-users-panel-gap, normal);
+	padding: 4px 26px 24px;
+}
+.diluxone-users-panel__body > :first-child { margin-top: 0; }
+.diluxone-users-panel__body > :last-child { margin-bottom: 0; }
+
+/* Each box's save button. They are inside the same form, so any of them
+   submits the whole page: there is no need to pick one. */
+.diluxone-users-panel__save { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--diluxone-users-border); }
+
+/* A panel containing a list with a frame of its own: the inner one is
+   surplus, and two frames touching look like a mistake. */
+.diluxone-users-panel__body .diluxone-users-linked,
+.diluxone-users-panel__body .diluxone-users-sessions__list,
+.diluxone-users-panel--list .diluxone-users-linked,
+.diluxone-users-panel--list .diluxone-users-sessions__list {
+	border: 0;
+	border-radius: 0;
+	margin-bottom: 0;
+	background: transparent;
+}
+.diluxone-users-panel__body .diluxone-users-linked__item:first-child,
+.diluxone-users-panel__body .diluxone-users-session:first-child,
+.diluxone-users-panel--list .diluxone-users-linked__item:first-child,
+.diluxone-users-panel--list .diluxone-users-session:first-child { border-top: 1px solid var(--diluxone-users-border); }
+.diluxone-users-panel__body .diluxone-users-linked__item,
+.diluxone-users-panel__body .diluxone-users-session,
+.diluxone-users-panel--list .diluxone-users-linked__item,
+.diluxone-users-panel--list .diluxone-users-session { padding-inline: 0; }
+.diluxone-users-panel--list .diluxone-users-sessions__all { margin-top: 16px; }
+
+.diluxone-users-note,
+.diluxone-users-note-block { margin: 8px 0 0; font-size: 0.9em; color: var(--diluxone-users-muted); }
+
+.diluxone-users-data { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; }
+.diluxone-users-data dt { color: var(--diluxone-users-muted); }
+.diluxone-users-data dd { margin: 0; }
+
+/* ── Avisos ─────────────────────────────────────────────────────────── */
+
+/* Two shapes, and the difference between them is four values rather than a
+   second block of rules: the bar down the left is a border width, the soft
+   box is that width at zero and a tint behind it. `--notice-tint` is what
+   each kind of notice sets — the ok one green, the error one red — so the
+   soft shape is that colour washed and never a fifth colour to keep in step. */
+.diluxone-users-notice {
+	--diluxone-users-notice-tint: color-mix(in srgb, var(--diluxone-users-notice-key, var(--diluxone-users-border)) 12%, transparent);
+	margin: 0 0 var(--diluxone-users-gap);
+	padding: var(--diluxone-users-notice-pad, 12px 16px);
+	border-left: var(--diluxone-users-notice-edge, 3px) solid var(--diluxone-users-notice-key, var(--diluxone-users-border));
+	border-radius: var(--diluxone-users-notice-radius, var(--diluxone-users-radius-sm));
+	background: var(--diluxone-users-notice-bg, var(--diluxone-users-surface-alt));
+	font-size: 0.95em;
+}
+.diluxone-users-notice--ok { --diluxone-users-notice-key: var(--diluxone-users-ok); }
+.diluxone-users-notice--error { --diluxone-users-notice-key: var(--diluxone-users-danger); }
+.diluxone-users-notice--info { --diluxone-users-notice-key: var(--diluxone-users-accent); }
+
+/* ── Formularios ────────────────────────────────────────────────────── */
+
+.diluxone-users-form { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+/* Inside the account area's panels the reading width is for the controls.
+   Help texts and notes run the width of the panel like any other paragraph:
+   capped to the controls they broke into short lines next to a full-width
+   introduction. The sign-in and registration cards are narrow already, and
+   there every box takes the card's width, the address as the password. */
+.diluxone-users-panel .diluxone-users-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.diluxone-users-panel .diluxone-users-form select,
+.diluxone-users-panel .diluxone-users-form textarea,
+.diluxone-users-panel .diluxone-users-form .diluxone-users-phone { max-width: 34rem; }
+.diluxone-users-form label { font-weight: 600; }
+/* The "Your details" tab: one form holding a box per block of fields. The
+   boxes keep the panel's own spacing between them, and each lays its fields
+   out like a form of its own, controls at the reading width. */
+.diluxone-users-fields--boxed .diluxone-users-form { display: block; }
+.diluxone-users-fields__block { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.diluxone-users-fields__block > h3 { margin-bottom: 4px; }
+.diluxone-users-fields__block > .diluxone-users-panel__save { margin-bottom: 0; }
+.diluxone-users-fields__block input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.diluxone-users-fields__block select,
+.diluxone-users-fields__block textarea,
+.diluxone-users-fields__block .diluxone-users-phone { max-width: 34rem; }
+/* A button inside a column form stretches to the full width and looks like a
+   banner. It takes the room it says, and starts on the left. */
+.diluxone-users-form > .diluxone-users-button,
+.diluxone-users-form > button { align-self: flex-start; margin-top: 6px; }
+
+.diluxone-users-form input[type="text"],
+.diluxone-users-form input[type="email"],
+.diluxone-users-form input[type="tel"],
+.diluxone-users-form input[type="url"],
+.diluxone-users-form input[type="number"],
+.diluxone-users-form input[type="date"],
+.diluxone-users-form select,
+.diluxone-users-form textarea,
+.diluxone-users-field input[type="text"],
+.diluxone-users-field input[type="email"],
+.diluxone-users-field input[type="tel"],
+.diluxone-users-field input[type="url"],
+.diluxone-users-field input[type="number"],
+.diluxone-users-field input[type="date"],
+.diluxone-users-field select,
+.diluxone-users-field textarea {
+	width: 100%;
+	min-height: var(--diluxone-users-control-h);
+	padding: 0 14px;
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-text);
+	font: inherit;
+	/* The browser's own paint (its autofill, its caret, its native parts)
+	   follows the page's scheme as it is now, not the one the field was
+	   first drawn in. */
+	color-scheme: inherit;
+}
+
+/* An autofilled field is painted by the browser in its own colours, over the
+   background above, and kept there when the site's switch flips the scheme:
+   on a dark page the e-mail stayed a light box. An inset shadow covers that
+   paint with the live tokens, which follow the switch with no reload. */
+.diluxone-users-form input:autofill,
+.diluxone-users-field input:autofill,
+.diluxone-users .login-username input:autofill,
+.diluxone-users .login-password input:autofill {
+	border-color: var(--diluxone-users-border);
+	box-shadow: 0 0 0 1000px var(--diluxone-users-surface) inset;
+	-webkit-text-fill-color: var(--diluxone-users-text);
+	caret-color: var(--diluxone-users-text);
+}
+.diluxone-users-form input:-webkit-autofill,
+.diluxone-users-field input:-webkit-autofill,
+.diluxone-users .login-username input:-webkit-autofill,
+.diluxone-users .login-password input:-webkit-autofill {
+	border-color: var(--diluxone-users-border);
+	box-shadow: 0 0 0 1000px var(--diluxone-users-surface) inset;
+	-webkit-text-fill-color: var(--diluxone-users-text);
+	caret-color: var(--diluxone-users-text);
+}
+.diluxone-users-form textarea,
+.diluxone-users-field textarea { padding: 12px 14px; min-height: 8em; }
+
+.diluxone-users-form input:focus,
+.diluxone-users-form select:focus,
+.diluxone-users-form textarea:focus,
+.diluxone-users-field input:focus,
+.diluxone-users-field select:focus,
+.diluxone-users-field textarea:focus {
+	outline: 2px solid var(--diluxone-users-accent);
+	outline-offset: 1px;
+	border-color: var(--diluxone-users-accent);
+}
+
+.diluxone-users-form input:disabled,
+.diluxone-users-field input:disabled { background: var(--diluxone-users-surface-alt); color: var(--diluxone-users-muted); }
+
+.diluxone-users-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--diluxone-users-field-gap, 18px); }
+.diluxone-users-field__help { margin: 0; font-size: 0.85em; color: var(--diluxone-users-muted); }
+.diluxone-users-field__required { color: var(--diluxone-users-danger); }
+
+/* The phone is two controls that are one: the dialling code and the number.
+   The box is the wrapper, with the height, border, radius and focus ring of
+   every other input; the two inside it have none of their own and are split
+   by a rule. Without the script the code is the native list, with it the
+   picker's button (diluxone-users-phone.js), and the box is the same. */
+.diluxone-users-phone {
+	position: relative;
+	display: grid;
+	grid-template-columns: var(--diluxone-users-dial-w, minmax(0, 9rem)) minmax(0, 1fr);
+	align-items: stretch;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--diluxone-users-control-h);
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-text);
+	color-scheme: inherit;
+}
+.diluxone-users-phone:focus-within {
+	outline: 2px solid var(--diluxone-users-accent);
+	outline-offset: 1px;
+	border-color: var(--diluxone-users-accent);
+}
+.diluxone-users-phone:has([aria-invalid="true"]) { border-color: var(--diluxone-users-danger); }
+.diluxone-users-phone select.diluxone-users-phone__dial,
+.diluxone-users-phone input.diluxone-users-phone__number,
+.diluxone-users-phone select.diluxone-users-phone__dial:focus,
+.diluxone-users-phone input.diluxone-users-phone__number:focus {
+	min-width: 0;
+	width: 100%;
+	min-height: 0;
+	height: auto;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	outline: 0;
+}
+.diluxone-users-phone select.diluxone-users-phone__dial,
+.diluxone-users-phone select.diluxone-users-phone__dial:focus {
+	border-inline-end: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-start-start-radius: inherit;
+	border-end-start-radius: inherit;
+}
+.diluxone-users-phone input.diluxone-users-phone__number,
+.diluxone-users-phone input.diluxone-users-phone__number:focus {
+	border-start-end-radius: inherit;
+	border-end-end-radius: inherit;
+}
+.diluxone-users-phone.is-enhanced { grid-template-columns: var(--diluxone-users-dial-w, auto) minmax(0, 1fr); }
+.diluxone-users-phone select.diluxone-users-phone__dial[hidden] { display: none; }
+
+/* The picker: a button where the list was, and the search over the countries
+   it opens. The property below is how the script knows this sheet is on the
+   page; without it the native list stays. */
+.diluxone-users-phone { --diluxone-users-phone-picker: 1; }
+.diluxone-users-phone button.diluxone-users-phone__button,
+.diluxone-users-phone button.diluxone-users-phone__button:hover,
+.diluxone-users-phone button.diluxone-users-phone__button:focus {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0 12px 0 14px;
+	border: 0;
+	border-inline-end: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-start-start-radius: inherit;
+	border-end-start-radius: inherit;
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--diluxone-users-text);
+	font: inherit;
+	line-height: 1;
+	text-transform: none;
+	letter-spacing: normal;
+	white-space: nowrap;
+	cursor: pointer;
+	outline: 0;
+}
+.diluxone-users-phone button.diluxone-users-phone__button:hover { background: var(--diluxone-users-surface-alt); }
+.diluxone-users-phone button.diluxone-users-phone__button:disabled { cursor: default; color: var(--diluxone-users-muted); background: var(--diluxone-users-surface-alt); }
+.diluxone-users-phone__iso { font-weight: 600; }
+.diluxone-users-phone__code { color: var(--diluxone-users-muted); }
+.diluxone-users-phone__caret {
+	width: 0;
+	height: 0;
+	margin-inline-start: 2px;
+	border-inline: 4px solid transparent;
+	border-top: 5px solid currentColor;
+}
+.diluxone-users-phone__popup {
+	position: absolute;
+	z-index: 50;
+	inset-inline-start: calc(-1 * var(--diluxone-users-border-w));
+	top: calc(100% + 6px);
+	box-sizing: border-box;
+	width: min(22rem, calc(100vw - 32px));
+	padding: 8px;
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-text);
+	box-shadow: 0 10px 30px color-mix(in srgb, var(--diluxone-users-text) 18%, transparent);
+}
+.diluxone-users-phone__popup[hidden] { display: none; }
+.diluxone-users-phone .diluxone-users-phone__popup input.diluxone-users-phone__search { width: 100%; }
+.diluxone-users-phone__list {
+	max-height: 15rem;
+	margin: 8px 0 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+.diluxone-users-phone__option {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--diluxone-users-radius-sm);
+	cursor: pointer;
+}
+.diluxone-users-phone__option:hover,
+.diluxone-users-phone__option.is-active { background: var(--diluxone-users-accent-soft); }
+.diluxone-users-phone__option[aria-selected="true"] { font-weight: 600; }
+.diluxone-users-phone__option-code { color: var(--diluxone-users-muted); white-space: nowrap; }
+.diluxone-users-phone__status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.diluxone-users-field__error {
+	margin: 0;
+	padding-inline-start: 10px;
+	border-inline-start: 3px solid var(--diluxone-users-danger);
+	font-size: 0.85em;
+	color: var(--diluxone-users-text);
+}
+
+.diluxone-users-check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; }
+.diluxone-users-check input { margin-top: 4px; }
+.diluxone-users-check small { display: block; color: var(--diluxone-users-muted); }
+
+/* ── Botones ────────────────────────────────────────────────────────── */
+
+.diluxone-users-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: var(--diluxone-users-control-h);
+	padding: 0 22px;
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-btn-edge, transparent);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-btn-bg, var(--diluxone-users-accent-bg));
+	color: var(--diluxone-users-btn-ink, var(--diluxone-users-accent-ink));
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: filter .15s ease;
+}
+/* A theme that paints every focused button like a hovered one (Astra does)
+   would leave a clicked button looking hovered after the pointer has gone.
+   Focus keeps the resting colours, and the hover rules after it still win
+   while the pointer is on the button; the keyboard gets the ring instead. */
+.diluxone-users-button:focus {
+	border-color: var(--diluxone-users-btn-edge, transparent);
+	background: var(--diluxone-users-btn-bg, var(--diluxone-users-accent-bg));
+	color: var(--diluxone-users-btn-ink, var(--diluxone-users-accent-ink));
+	filter: none;
+}
+.diluxone-users-button:focus-visible { outline: 2px solid var(--diluxone-users-accent); outline-offset: 2px; }
+.diluxone-users-button:hover { filter: brightness(0.93); color: var(--diluxone-users-btn-ink, var(--diluxone-users-accent-ink)); }
+
+/* A theme that underlines the links in its content column (Astra's
+   `.ast-single-post .entry-content a`, for one) is more specific than the one
+   class above, so a link drawn as a button says it again from inside the
+   plugin's own containers, with the class doubled to stay ahead. */
+.diluxone-users a.diluxone-users-button.diluxone-users-button,
+.diluxone-users a.diluxone-users-button.diluxone-users-button:hover,
+.diluxone-users a.diluxone-users-button.diluxone-users-button:focus,
+.diluxone-users-account a.diluxone-users-button.diluxone-users-button,
+.diluxone-users-account a.diluxone-users-button.diluxone-users-button:hover,
+.diluxone-users-account a.diluxone-users-button.diluxone-users-button:focus,
+.diluxone-users-login-page a.diluxone-users-button.diluxone-users-button,
+.diluxone-users-login-page a.diluxone-users-button.diluxone-users-button:hover,
+.diluxone-users-login-page a.diluxone-users-button.diluxone-users-button:focus { text-decoration: none; }
+
+.diluxone-users-button--soft {
+	background: transparent;
+	border-color: var(--diluxone-users-border);
+	color: var(--diluxone-users-text);
+}
+.diluxone-users-button--soft:focus { background: transparent; border-color: var(--diluxone-users-border); color: var(--diluxone-users-text); }
+.diluxone-users-button--soft:hover { background: var(--diluxone-users-surface-alt); color: var(--diluxone-users-text); filter: none; }
+
+/* Used by a door that is one button and by the way out of "check your
+   email", and until now it was a class on the markup with no rule behind it. */
+.diluxone-users-button--wide { display: flex; width: 100%; }
+
+.diluxone-users-button--danger { background: var(--diluxone-users-danger); color: var(--diluxone-users-danger-ink); }
+.diluxone-users-button--danger:focus { background: var(--diluxone-users-danger); color: var(--diluxone-users-danger-ink); }
+.diluxone-users-button--danger:hover { color: var(--diluxone-users-danger-ink); }
+
+/* The way past the step that asks for the required fields after a sign-in.
+   The form is a column, so it starts at the button's edge, as wide as its
+   text; the form's gap keeps it apart from the button. */
+.diluxone-users-fields__skip { align-self: flex-start; }
+
+/* ── A question asked in the page ───────────────────────────────────── */
+
+/* Before something that cannot be taken back. The browser's own box cannot
+   wear the site's type or colours, and it names the site's address as if it
+   were somebody else; this one is the plugin's, drawn from the same tokens as
+   the panels. */
+.diluxone-users-dialog {
+	width: min(520px, calc(100vw - 32px));
+	padding: 28px;
+	border: 1px solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-text);
+	font-family: var(--diluxone-users-font);
+	box-shadow: 0 24px 48px rgba(0, 0, 0, .18);
+}
+.diluxone-users-dialog::backdrop { background: rgba(16, 18, 24, .45); }
+.diluxone-users-dialog__title {
+	margin: 0 0 10px;
+	font-size: 1.25em;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.diluxone-users-dialog p { margin: 0 0 20px; color: var(--diluxone-users-muted); }
+.diluxone-users-dialog__actions,
+.diluxone-users-closing__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
+}
+/* Where they do not fit side by side, each takes the whole row: two buttons
+   of different widths stacked against one edge read as a mistake. */
+.diluxone-users-dialog__actions .diluxone-users-button { flex: 1 1 auto; }
+.diluxone-users-closing__actions { justify-content: flex-start; margin: 20px 0 12px; }
+
+.diluxone-users-chip {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--diluxone-users-surface-alt);
+	color: var(--diluxone-users-muted);
+	font-size: 0.85em;
+	font-weight: 600;
+}
+
+/* ── Tablas ─────────────────────────────────────────────────────────── */
+
+.diluxone-users-table { width: 100%; border-collapse: collapse; margin: 0 0 var(--diluxone-users-gap); }
+.diluxone-users-table th,
+.diluxone-users-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--diluxone-users-border); }
+.diluxone-users-table th { font-size: 0.85em; text-transform: uppercase; letter-spacing: .05em; color: var(--diluxone-users-muted); }
+
+/* ── Row lists (sessions, linked networks) ──────────────────────────── */
+
+.diluxone-users-linked,
+.diluxone-users-sessions__list {
+	list-style: none;
+	margin: 0 0 var(--diluxone-users-gap);
+	padding: 0;
+	border: 1px solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius);
+	overflow: hidden;
+	background: var(--diluxone-users-surface);
+}
+
+.diluxone-users-linked__item,
+.diluxone-users-session {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 18px;
+	margin: 0;
+	border-top: 1px solid var(--diluxone-users-border);
+}
+.diluxone-users-linked__item:first-child,
+.diluxone-users-session:first-child { border-top: 0; }
+
+.diluxone-users-linked__logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	flex: 0 0 38px;
+	border-radius: 50%;
+	background: var(--diluxone-users-surface-alt);
+	color: var(--diluxone-users-brand, var(--diluxone-users-text));
+}
+.diluxone-users-linked__item.is-linked .diluxone-users-linked__logo { background: var(--diluxone-users-brand, var(--diluxone-users-accent-bg)); color: #fff; }
+.diluxone-users-linked__item.has-color .diluxone-users-linked__logo { background: #fff; box-shadow: inset 0 0 0 1px var(--diluxone-users-border); }
+
+.diluxone-users-linked__who,
+.diluxone-users-session__what { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.diluxone-users-linked__who span,
+.diluxone-users-session__what span { font-size: 0.9em; color: var(--diluxone-users-muted); }
+
+.diluxone-users-linked__item form,
+.diluxone-users-session__action { margin: 0; flex: 0 0 auto; }
+.diluxone-users-linked__item .diluxone-users-button,
+.diluxone-users-session__action .diluxone-users-button { min-height: 38px; padding: 0 16px; font-size: 0.9em; }
+
+.diluxone-users-session--current { background: var(--diluxone-users-accent-soft); }
+.diluxone-users-sessions__all { margin: 0; }
+
+/* These lists fit the width of a page as readily as that of a column down
+   the side, so what rules is not the screen size but the container's: with
+   the menu at the side the screen is wide and the box measures 320px, and a
+   media query knows nothing about it. */
+.diluxone-users-linked,
+.diluxone-users-sessions__list { container-type: inline-size; }
+
+@container (max-width: 420px) {
+	.diluxone-users-linked__item,
+	.diluxone-users-session { flex-wrap: wrap; }
+	.diluxone-users-linked__who,
+	.diluxone-users-session__what { flex: 1 1 100%; order: 2; }
+	.diluxone-users-linked__item form,
+	.diluxone-users-session__action { order: 3; }
+}
+
+/* And the fallback for a browser that does not know about containers yet. */
+@media (max-width: 560px) {
+	.diluxone-users-linked__item,
+	.diluxone-users-session { flex-wrap: wrap; }
+	.diluxone-users-linked__who,
+	.diluxone-users-session__what { flex: 1 1 100%; order: 2; }
+}
+
+/* ── The shape of the sign-in page ──────────────────────────────────
+   Every shape but 'plain' takes the page over: the frame breaks out of the
+   theme's column with a full-bleed margin — a sign-in screen that stops
+   halfway across the window reads as broken rather than as a choice. 'plain'
+   has no frame at all: the form stays where the theme put it, which is the
+   whole point of that answer. A shape an add-on brings starts from this frame
+   and styles `.diluxone-users-login-frame--<id>` in its own stylesheet. */
+/* Breaking out of the theme's column.
+   The frame is a grandchild on purpose (see diluxone_users_login_frame_open):
+   a block theme constrains its direct children with !important on both the
+   margin and the max-width, so nothing declared on a child can get out. One
+   level down, the ordinary full-bleed margin works. */
+.diluxone-users-login-frame {
+	/* One number for every full-bleed piece: a site that is already full
+	   width sets `--diluxone-users-bleed: 0px` once and every piece that
+	   breaks out stops together. Two of them to keep in step would be one to
+	   forget. */
+	margin-inline: var(--diluxone-users-bleed, calc(50% - 50vw));
+	padding: 48px max(20px, calc(-1 * var(--diluxone-users-bleed, calc(50% - 50vw))));
+}
+.diluxone-users-login-frame__box {
+	background: var(--diluxone-users-surface);
+	border: 1px solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius);
+	padding: 36px;
+	width: 100%;
+	max-width: 440px;
+	margin-inline: auto;
+	color: var(--diluxone-users-text);
+}
+/* The box paints its own ground, so it sets the colour of the text on it too,
+   as the account's panels do: a theme that colours its labels directly
+   (`html.is-dark label`, at 0,1,2) beats plain inheritance and would put its
+   dark scheme's light labels on the box's light surface. This outranks such a
+   rule without !important. 'plain' has no box and keeps the theme's colours. */
+.diluxone-users-login-frame .diluxone-users-login-frame__box :is(h1, h2, h3, h4, h5, h6, legend, label) { color: inherit; }
+
+/* The heading inside a frame that took over the page is the plugin's, and in
+   'plain' it is the theme's — which is the difference between the two
+   answers. A designed screen with the theme's h2 on it reads as a form that
+   landed in a blog post; a form the theme placed itself should look like the
+   rest of the site's headings and does. */
+.diluxone-users-login-frame__box .diluxone-users-login__title {
+	font-family: var(--diluxone-users-display-font, inherit);
+	font-size: var(--diluxone-users-login-title, clamp(26px, 2.4vw, 34px));
+	font-weight: var(--diluxone-users-login-title-weight, 800);
+	line-height: 1.1;
+}
+
+/* Centred: a card on the page's own ground. The card stands on the same
+   ground as the page, so its edge is the one thing that separates the two.
+   The general border is a wash meant for fields and panels, and against a
+   dark page it is barely there, so the card's edge has a colour of its own.
+   It is derived from the text and the surface, which is what keeps it at 3:1
+   or more against the page in either scheme with nothing measured for it.
+   The plain border goes first for a browser that does not know color-mix().
+   The shadow is low and soft so the card reads as lifted, not as a box drawn
+   around a form. */
+.diluxone-users-login-frame--card { padding-block: 32px; }
+.diluxone-users-login-frame--card .diluxone-users-login-frame__box {
+	border-color: var(--diluxone-users-border);
+	border-color: var(--diluxone-users-card-edge, color-mix(in srgb, var(--diluxone-users-text) 65%, var(--diluxone-users-surface)));
+	box-shadow:
+		0 1px 2px color-mix(in srgb, var(--diluxone-users-text) 6%, transparent),
+		0 8px 24px color-mix(in srgb, var(--diluxone-users-text) 8%, transparent);
+}
+/* One alignment for the whole card, and it is the centre: the logo, the
+   heading, its introduction, the notes and the small print. The form keeps
+   its full-width controls and its labels at the start of them, because a
+   label is read with its box and not with the heading; and a message keeps
+   its own alignment, the one it has everywhere else. */
+.diluxone-users-login-frame--card .diluxone-users-login :is(h2, p):not(form *, .diluxone-users-notice) { text-align: center; }
+/* A note with its drawing, centred, is one line of text with the drawing in
+   it: as a row of two, the drawing stays at the left edge while the text
+   runs down the middle. */
+.diluxone-users-login-frame--card .diluxone-users-note--icon:not(form *) { display: block; }
+.diluxone-users-login-frame--card .diluxone-users-note--icon:not(form *) .diluxone-users-icon {
+	margin: 0 var(--diluxone-users-note-gap, 8px) 0 0;
+	vertical-align: -0.2em;
+}
+.diluxone-users-login-frame--card .diluxone-users-login__icon--circle { margin-inline: auto; }
+/* The rhythm of the card is the gap between two fields: the note under the
+   e-mail form sits that far from its button, and the small print a little
+   more than that from the note, so neither reads as part of what is above
+   it. The small print is the last thing in the box and keeps no margin
+   under it, whatever the theme gives a paragraph. */
+.diluxone-users-login-frame--card .diluxone-users-form + .diluxone-users-note--icon { margin-top: var(--diluxone-users-field-gap, 18px); }
+.diluxone-users-login-frame--card .diluxone-users-login__legal { margin: calc(var(--diluxone-users-field-gap, 18px) + 6px) 0 0; }
+
+/* A page of its own: the whole document is the plugin's (templates/
+   login-page.php), so there is no theme column to break out of. The frame
+   sits in the middle of the window on a ground washed with the accent, and
+   the site's name, or its mark inside the box, says whose door it is. */
+body.diluxone-users-door {
+	margin: 0;
+	min-height: 100vh;
+	background: color-mix(in srgb, var(--diluxone-users-accent) 7%, var(--diluxone-users-surface-alt));
+	color: var(--diluxone-users-text);
+	line-height: 1.5;
+}
+/* The face is only a fallback, so it sits in :where(), at no specificity: a
+   classic theme's own "body { font-family }" wins, as it does on the shape
+   "In the page", and a block theme's body preset comes next. A theme that
+   sets no face gets the system's, never the browser's serif. */
+:where(body.diluxone-users-door) {
+	font-family: var(--wp--preset--font-family--body, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+.diluxone-users-door__main {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 32px 20px;
+	box-sizing: border-box;
+}
+.diluxone-users-door__main > .diluxone-users-login-page { width: 100%; }
+.diluxone-users-door__site { margin: 0 0 20px; font-size: 22px; font-weight: 700; text-align: center; }
+.diluxone-users-door__site a,
+.diluxone-users-door__back a { color: inherit; text-decoration: none; }
+/* The back link sits on the door's ground, not on the card that the muted
+   colour is worked out against, so it takes the text's colour, as the site's
+   name in its place does: it reads wherever the main text reads. */
+.diluxone-users-door__back { margin: 20px 0 0; font-size: 14px; color: var(--diluxone-users-text); }
+.diluxone-users-login-frame--own { margin-inline: 0; padding: 0; }
+
+/* Inside a column this narrow, two social buttons side by side wrap their
+   labels onto three lines each. One per row; the icon squares are left in
+   their row. */
+.diluxone-users-login-frame__box .diluxone-users-socials--cols-2:not(.diluxone-users-socials--icon) { grid-template-columns: minmax(0, 1fr); }
+
+/* The site's mark above the form. */
+.diluxone-users-login__logo { margin: 0 0 20px; text-align: center; }
+.diluxone-users-login__logo img { max-height: 56px; width: auto; }
+
+@media (max-width: 782px) {
+	.diluxone-users-login-frame__box { padding: 28px 20px; }
+	.diluxone-users-login-frame { padding-block: 24px; }
+}
+
+/* The site's own sentences: the line under a heading, and the terms line at
+   the foot of the sign-in form — small, quiet, and still readable. */
+.diluxone-users-login__intro { margin: 0 0 18px; color: var(--diluxone-users-muted); }
+
+/* The sign-in block itself. A reading column is the right measure for a form
+   in a page and the wrong one for the one thing a screen exists to do, so in
+   here the form takes the room the frame gives it and the doors — the link,
+   and any that is one button — go the whole way across. How wide "the whole way"
+   is, is the frame's business, and a site that wants a narrower column than
+   the frame says so once. */
+.diluxone-users-login { width: 100%; max-width: var(--diluxone-users-login-w, none); margin-inline: auto; }
+.diluxone-users-login .diluxone-users-form { max-width: none; }
+.diluxone-users-login .diluxone-users-form > .diluxone-users-button,
+.diluxone-users-login .diluxone-users-form > button { align-self: stretch; }
+
+/* The two drawings on this screen. They take the surrounding colour, so the
+   envelope over "check your email" is the accent and the one beside a note is
+   as quiet as the note. */
+.diluxone-users-icon { flex: 0 0 auto; }
+.diluxone-users-login__icon { margin: 0 0 10px; color: var(--diluxone-users-accent); line-height: 0; }
+/* The envelope in a circle of washed colour. It is the one picture on that
+   screen, and on its own at 40px it reads as an afterthought rather than as
+   the thing that just happened. */
+.diluxone-users-login__icon--circle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--diluxone-users-sent-icon, 88px);
+	height: var(--diluxone-users-sent-icon, 88px);
+	margin-bottom: 24px;
+	border-radius: 50%;
+	background: var(--diluxone-users-accent-soft);
+}
+/* The explaining note beside a drawing. It is a line by default and a box
+   when a site says so: the padding and the ground are one property each, and
+   with neither set nothing is painted and nothing takes any room. */
+.diluxone-users-note--icon {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--diluxone-users-note-gap, 8px);
+	padding: var(--diluxone-users-note-pad, 0);
+	background: var(--diluxone-users-note-bg, transparent);
+	border-radius: var(--diluxone-users-radius-sm);
+}
+/* The drawing beside it follows the note, unless the site would rather it
+   were the thing the eye lands on. */
+.diluxone-users-note--icon .diluxone-users-icon { margin-top: 1px; color: var(--diluxone-users-note-mark, currentColor); }
+
+/* The way back out of "check your email". */
+.diluxone-users-login__again { margin: 18px 0 14px; }
+/* Centred, because it belongs to the form above it and not to the left edge:
+   ranged left under a column of full-width buttons it reads as one more
+   thing to do rather than as the small print. */
+.diluxone-users-login__legal {
+	margin: 20px 0 0;
+	text-align: center;
+	font-size: 0.85em;
+	line-height: 1.6;
+	color: var(--diluxone-users-muted);
+}
+/* Outside the boxes the area's text is the page's, so its quieter text is the
+   page's toned down rather than the plugin's grey, which is dark on a dark page.
+   Toned down by opacity and not by `color-mix()` of `currentColor`: Chromium
+   keeps that mix from the colour the page had when it was first drawn, so a
+   site's dark-mode switch left it dark on the dark page. */
+.diluxone-users-account__intro { margin: 0 0 18px; color: inherit; opacity: .72; }
+
+/* ── The account area ───────────────────────────────────────────────── */
+
+/* The header is the same markup in both shapes; what changes is whether it
+   sits in the page or on a band of its own. */
+.diluxone-users-account__header {
+	padding: 0 0 20px;
+	margin-bottom: 20px;
+	border-bottom: 1px solid var(--diluxone-users-border);
+}
+.diluxone-users-account__header-inner {
+	display: flex;
+	align-items: center;
+	gap: var(--diluxone-users-header-gap, 18px);
+}
+.diluxone-users-account__who { min-width: 0; flex: 1 1 auto; }
+/* The button goes to the far end of the header and stays on its line. */
+.diluxone-users-account__action { flex: 0 0 auto; }
+.diluxone-users-button--line {
+	background: transparent;
+	color: currentColor;
+	border: 1px solid currentColor;
+}
+.diluxone-users-button--line:focus { background: transparent; color: currentColor; border-color: currentColor; }
+.diluxone-users-button--line:hover { background: transparent; color: currentColor; filter: none; opacity: .85; }
+.diluxone-users-account__avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--diluxone-users-avatar, 64px);
+	height: var(--diluxone-users-avatar, 64px);
+	flex: 0 0 var(--diluxone-users-avatar, 64px);
+	border-radius: 50%;
+	background: var(--diluxone-users-accent-bg);
+	color: var(--diluxone-users-accent-ink);
+	font-size: 1.3em;
+	font-weight: 700;
+	overflow: hidden;
+}
+.diluxone-users-account__avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+/* The name is an h1 and the section's heading is an h2, and the plugin does
+   not tell the theme how big its own headings are. That was the single thing
+   that made this block look pasted in: a theme with a display face at 42px
+   drew everything else on the page in it and this in 1.5em of the body face,
+   so the site had to write a rule to get its own typography back. Left alone,
+   the heading is the theme's and the page reads as one page.
+   Margins are another matter — those are the layout of this header, and the
+   layout is the plugin's. */
+.diluxone-users-account__name { margin: 0; }
+/* Toned down as the section's intro is, and for the same reason. */
+.diluxone-users-account__since { margin: 2px 0 0; color: inherit; opacity: .72; }
+
+/* ── The menu ────────────────────────────────────────────────────────────
+   Two questions, asked separately and answered separately: where it goes —
+   across the top or down the side — and what it looks like. They used to be
+   one: a header shape quietly turned the pills into underlined tabs, and
+   down the side that underline came out as a line across the whole menu
+   under every item, with sixteen pixels of air above and below each one.
+   Nobody could have predicted either from the control they pressed.
+
+   So: direction is `--row` or `--column`, look is `--pills`, `--underline` or
+   `--plain`, and every pair of the six is written out. */
+.diluxone-users-account__nav { display: flex; margin-bottom: 24px; }
+.diluxone-users-account__nav--row { flex-wrap: wrap; gap: var(--diluxone-users-nav-gap, 4px); }
+.diluxone-users-account__nav--column {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: var(--diluxone-users-nav-gap, 2px);
+	margin: 0;
+}
+
+.diluxone-users-account__tab {
+	color: var(--diluxone-users-muted);
+	text-decoration: none;
+	font-weight: 600;
+	padding: var(--diluxone-users-tab-pad, 10px 16px);
+	border-radius: var(--diluxone-users-radius-sm);
+}
+.diluxone-users-account__tab:hover { color: var(--diluxone-users-text); }
+/* Down the side the whole row is the target, and the words line up on the
+   left: a menu item centred in its own column is a button that happens to be
+   stacked, not a menu. */
+.diluxone-users-account__nav--column .diluxone-users-account__tab { text-align: left; }
+
+/* Where it sits along the strip. `start` is the sheet's own and says nothing,
+   so a menu that was never asked about does not move. Across the top it is
+   where the row begins; down the side it is where each line of text begins,
+   which is the same question asked of a column. */
+.diluxone-users-account__nav--center.diluxone-users-account__nav--row { justify-content: center; }
+.diluxone-users-account__nav--end.diluxone-users-account__nav--row { justify-content: flex-end; }
+.diluxone-users-account__nav--center.diluxone-users-account__nav--column .diluxone-users-account__tab { text-align: center; }
+.diluxone-users-account__nav--end.diluxone-users-account__nav--column .diluxone-users-account__tab { text-align: right; }
+
+/* Filled: the open one is a block of colour. */
+.diluxone-users-account__nav--pills .diluxone-users-account__tab:hover { background: var(--diluxone-users-surface-alt); }
+.diluxone-users-account__nav--pills .diluxone-users-account__tab.is-current {
+	background: var(--diluxone-users-accent-bg);
+	color: var(--diluxone-users-accent-ink);
+}
+
+/* Underlined, across: a strip with the open one underlined. The line under
+   the whole menu is on the menu and not on the bar around it, so it is there
+   whether or not the area drew a bar. */
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--row {
+	gap: var(--diluxone-users-nav-gap, 20px);
+	border-bottom: 1px solid var(--diluxone-users-border);
+}
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--row .diluxone-users-account__tab {
+	padding: var(--diluxone-users-tab-pad, 14px 2px);
+	border-radius: 0;
+	border-bottom: 3px solid transparent;
+	margin-bottom: -1px;
+}
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--row .diluxone-users-account__tab.is-current {
+	color: var(--diluxone-users-accent);
+	border-bottom-color: var(--diluxone-users-accent);
+}
+
+/* Underlined, down the side: the same idea rotated a quarter turn. A rule
+   down the left of the column, and the open item's piece of it in colour. */
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--column { gap: var(--diluxone-users-nav-gap, 0px); }
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--column .diluxone-users-account__tab {
+	padding: var(--diluxone-users-tab-pad, 10px 14px);
+	border-radius: 0;
+	border-left: 3px solid var(--diluxone-users-border);
+}
+.diluxone-users-account__nav--underline.diluxone-users-account__nav--column .diluxone-users-account__tab.is-current {
+	color: var(--diluxone-users-accent);
+	border-left-color: var(--diluxone-users-accent);
+	background: var(--diluxone-users-surface-alt);
+}
+
+/* Plain: the words, and the open one in colour. */
+.diluxone-users-account__nav--plain .diluxone-users-account__tab { padding: var(--diluxone-users-tab-pad, 8px 2px); border-radius: 0; }
+.diluxone-users-account__nav--plain.diluxone-users-account__nav--row { gap: var(--diluxone-users-nav-gap, 18px); }
+.diluxone-users-account__nav--plain .diluxone-users-account__tab.is-current { color: var(--diluxone-users-accent); }
+
+.diluxone-users-account__title { margin: 0 0 6px; }
+
+/* The bar is a strip across the area. What the menu inside it looks like is
+   not decided here: that is its own setting, and a header shape deciding it
+   was how pressing a shape silently changed the shape of every button in the
+   menu. */
+/* The rule is the whole value and not a colour, because a transparent border
+   is still a pixel: unset, there is no border and the bar takes no height it
+   did not take before. A site asks for one with
+   `--diluxone-users-bar-rule: 1px solid #e2e5ec`. */
+/* The strip the menu sits in, and its own air.
+   It had none: the only space around the menu was whatever padding the chosen
+   tab shape happened to bring, which is why the three shapes each looked
+   wrong in a different way — the filled one pressed against the band above,
+   the plain one straddled the seam between the band and the page, and the
+   underlined one only looked right by accident. The strip is one thing and
+   it has one height, whatever is drawn inside it. */
+.diluxone-users-account__bar {
+	/* flow-root, so the menu's own margins stay inside the strip instead of
+	   collapsing through it and pushing the strip around. */
+	display: flow-root;
+	margin-bottom: var(--diluxone-users-bar-gap, 28px);
+	background: var(--diluxone-users-bar-bg, transparent);
+	border-bottom: var(--diluxone-users-bar-rule, 0 none);
+}
+/* Top and bottom only, on purpose. The strip's menu is centred by an
+   `auto` margin — the plugin's own in "contained", a site's in its grid — and
+   a four-sided shorthand with 0 at the sides beat that `auto` and shoved the
+   menu against the window's edge. Left and right are printed from PHP only
+   when somebody typed them, as padding, so they never fight the centring. */
+.diluxone-users-account__bar .diluxone-users-account__nav {
+	margin-block: var(--diluxone-users-nav-top, 10px) var(--diluxone-users-nav-bottom, 10px);
+}
+/* With no header the area opens with the strip, against whatever the site has
+   above it — its own header, usually. The opening air belongs to the area and
+   not to the strip: on the strip it would push the menu off centre. */
+.diluxone-users-account--bare { padding-top: var(--diluxone-users-bare-top, 24px); }
+
+@media (max-width: 640px) {
+	/* Two answers and the site picks one. With eight sections a sideways
+	   scroller hides half of them and you have to drag to find out they are
+	   there; wrapped, they are all visible and the bar is three lines tall.
+	   Which of those is worse depends on how many sections there are, which
+	   is why it is not decided here. */
+	.diluxone-users-account--nav-scroll .diluxone-users-account__nav--row {
+		overflow-x: auto;
+		flex-wrap: nowrap;
+	}
+	.diluxone-users-account--nav-wrap .diluxone-users-account__nav--row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(var(--diluxone-users-nav-min, 140px), 1fr));
+		gap: 0;
+		overflow: visible;
+	}
+	.diluxone-users-account--nav-wrap .diluxone-users-account__tab { text-align: center; }
+}
+
+/* How wide the content runs. "Contained" holds it to a reading column and
+   centres it; "full" leaves it at whatever width the theme gave it.
+
+   There is deliberately no rule here for the width and the gutter of the
+   three rows in general. There was one for a day, reading `--page` and
+   `--pad` with neutral defaults, and it broke a site — because declaring
+   `padding-inline: 0` is not the same as declaring nothing. The plugin's
+   sheet loads after the site's, so a neutral value still wins, and a site
+   that had been lining these rows up with its own grid lost the alignment
+   without touching anything. Those two numbers are asked from the admin now,
+   and the rule for them is printed only when they have been answered: a site
+   that did not ask gets no rule at all, which is the only value that cannot
+   overrule somebody. */
+.diluxone-users-account--contained .diluxone-users-account__body {
+	max-width: var(--diluxone-users-read, 980px);
+	margin-left: auto;
+	margin-right: auto;
+}
+.diluxone-users-account--contained .diluxone-users-account__header-inner,
+.diluxone-users-account--contained .diluxone-users-account__nav--row {
+	max-width: var(--diluxone-users-read, 980px);
+	margin-left: auto;
+	margin-right: auto;
+}
+
+
+/* Menu at the side: the navigation becomes a column and the content sits beside it. */
+.diluxone-users-account--side .diluxone-users-account__body {
+	display: grid;
+	grid-template-columns: var(--diluxone-users-side-w, minmax(180px, 220px)) minmax(0, 1fr);
+	gap: 32px;
+	align-items: start;
+}
+/* On a phone there is no room for two columns, so the menu goes back across
+   the top — and with it the direction it is drawn in. */
+@media (max-width: 782px) {
+	.diluxone-users-account--side .diluxone-users-account__body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+	.diluxone-users-account--side .diluxone-users-account__nav--column {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: var(--diluxone-users-nav-gap, 4px);
+		margin-bottom: 4px;
+	}
+	.diluxone-users-account--side .diluxone-users-account__nav--underline.diluxone-users-account__nav--column .diluxone-users-account__tab {
+		border-left: 0;
+		border-bottom: 3px solid transparent;
+	}
+	.diluxone-users-account--side .diluxone-users-account__nav--underline.diluxone-users-account__nav--column .diluxone-users-account__tab.is-current {
+		border-bottom-color: var(--diluxone-users-accent);
+	}
+}
+
+/* ── The front-page summary ─────────────────────────────────────────── */
+
+.diluxone-users-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: var(--diluxone-users-gap);
+	margin: 22px 0 0;
+}
+.diluxone-users-card-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 18px 20px;
+	background: var(--diluxone-users-surface);
+	border: 1px solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius);
+	text-decoration: none;
+	color: var(--diluxone-users-text);
+}
+/* A card paints its own ground, so it sets its text colour, strong enough to
+   beat a theme's `html.is-dark a`. */
+.diluxone-users-account a.diluxone-users-card-summary { color: var(--diluxone-users-text); }
+.diluxone-users-card-summary:hover { border-color: var(--diluxone-users-accent); }
+.diluxone-users-card-summary__label { font-size: 0.8em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--diluxone-users-muted); }
+.diluxone-users-card-summary__value { font-size: 1.9em; font-weight: 800; line-height: 1.15; margin-top: 4px; }
+/* A card whose value is a sentence and not a figure: "the next broadcast" at
+   the size of a number takes three lines and pushes the cards beside it out
+   of shape. Still the loudest thing in the card, just not shouting. */
+.diluxone-users-card-summary__value.is-text { font-size: 1.15em; font-weight: 700; line-height: 1.3; }
+.diluxone-users-card-summary__note { font-size: 0.92em; color: var(--diluxone-users-muted); }
+.diluxone-users-card-summary__cta { margin-top: 10px; font-weight: 700; color: var(--diluxone-users-accent); }
+/* The arrow belongs to the look and not to the sentence: written into each
+   card it would be one more thing to translate, and one card would end up
+   without it. */
+.diluxone-users-card-summary__cta::after { content: " \2192"; }
+
+/* ── Acceso ─────────────────────────────────────────────────────────── */
+
+.diluxone-users-login__title, .diluxone-users-fields__title { margin: 0 0 6px; }
+/* The address somebody just typed, read back to them. It is the one word on
+   that screen they have to check, so it is the one word in colour. */
+.diluxone-users-login__email { margin: 8px 0 18px; font-size: 1.15em; font-weight: 700; color: var(--diluxone-users-accent); }
+.diluxone-users-divider {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 24px 0;
+	color: var(--diluxone-users-muted);
+	font-size: 0.9em;
+}
+.diluxone-users-divider::before, .diluxone-users-divider::after {
+	content: "";
+	flex: 1 1 auto;
+	height: 1px;
+	background: var(--diluxone-users-border);
+}
+
+/* ── The ways in ─────────────────────────────────────────────────────────
+ *
+ * The four doors of the sign-in screen, in whichever arrangement the site
+ * chose. Stacked they are what they always were — blocks with an "or" between
+ * them — and this adds nothing to that case: everything below only starts
+ * mattering once they become tabs.
+ *
+ * The strip ships hidden and the script shows it, which is the whole of the
+ * no-JavaScript story. It is the reset at the top of this sheet that keeps it
+ * off screen until then, and that is not a detail: without it a browser with
+ * the script blocked shows a row of tabs that do nothing.
+ */
+
+.diluxone-users-ways { min-width: 0; }
+.diluxone-users-way { min-width: 0; }
+
+.diluxone-users-ways__strip {
+	display: flex;
+	gap: var(--diluxone-users-ways-gap, 8px);
+	margin: 0 0 20px;
+}
+
+/* Equal thirds, and the label beside the icon rather than under it: the whole
+   point of this arrangement is the height it gives back, and two lines per tab
+   is a third of it spent on the furniture. */
+.diluxone-users-ways__tab {
+	flex: 1 1 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-width: 0;
+	padding: 10px 10px;
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-muted);
+	font: inherit;
+	font-size: 0.92em;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+}
+/* A long word in a narrow column — "Contraseña" beside an icon in a third of
+   a phone — shortens rather than pushing the strip past the form. */
+.diluxone-users-ways__tab span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.diluxone-users-ways__tab:hover { color: var(--diluxone-users-text); }
+.diluxone-users-ways__tab[aria-selected="true"] {
+	border-color: var(--diluxone-users-accent);
+	background: var(--diluxone-users-accent-soft);
+	color: var(--diluxone-users-accent);
+}
+/* Only the tab that is open is in the tab order, so this outline is the only
+   thing saying where the keyboard is inside the strip. */
+.diluxone-users-ways__tab:focus-visible {
+	outline: 2px solid var(--diluxone-users-accent);
+	outline-offset: 2px;
+}
+/* The panel a tab opens is focusable — some of them hold only links — and a
+   region does not need an outline drawn round the whole of it to say so. */
+.diluxone-users-way:focus { outline: none; }
+
+@media (max-width: 480px) {
+	/* On a phone the icon is what survives: three labels beside three icons in
+	   340px is three ellipses. The icon keeps its meaning, the open tab is the
+	   one in colour, and the panel underneath says the rest. */
+	.diluxone-users-ways__tab span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+	.diluxone-users-ways__tab { padding: 12px 10px; }
+}
+
+/* ── The profile picture ────────────────────────────────────────────── */
+
+.diluxone-users-avatar__form { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.diluxone-users-avatar__current { flex: 0 0 auto; line-height: 0; }
+.diluxone-users-avatar__current img { border-radius: 50%; }
+.diluxone-users-avatar__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* The file input is ugly in every browser and different in each one: it is
+   hidden inside the label, which is already a system button. */
+.diluxone-users-avatar__actions input[type="file"] {
+	position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.diluxone-users-avatar__actions label { cursor: pointer; }
+.diluxone-users-avatar .diluxone-users-note { flex: 1 1 100%; }
+
+/* ── The public name ────────────────────────────────────────────────── */
+
+.diluxone-users-handle .diluxone-users-form { max-width: 28rem; }
+
+/* WordPress's own form, so it does not clash with the rest. */
+.diluxone-users .login-username,
+.diluxone-users .login-password { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.diluxone-users .login-username label,
+.diluxone-users .login-password label { font-weight: 600; }
+.diluxone-users .login-username input,
+.diluxone-users .login-password input {
+	width: 100%;
+	min-height: var(--diluxone-users-control-h);
+	padding: 0 14px;
+	border: var(--diluxone-users-border-w) solid var(--diluxone-users-border);
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-surface);
+	color: var(--diluxone-users-text);
+	font: inherit;
+	color-scheme: inherit;
+}
+.diluxone-users .login-remember { margin-bottom: 14px; color: var(--diluxone-users-muted); }
+.diluxone-users .login-submit input {
+	min-height: var(--diluxone-users-control-h);
+	padding: 0 22px;
+	border: 0;
+	border-radius: var(--diluxone-users-radius-sm);
+	background: var(--diluxone-users-accent-bg);
+	color: var(--diluxone-users-accent-ink);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* Backup codes are shown only once: they are seen as what they are,
+   something to copy or print, not as running text. */
+.diluxone-users-backup__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.diluxone-users-backup__list code {
+	display: block;
+	padding: 10px 12px;
+	background: var(--diluxone-users-surface-alt);
+	border-radius: var(--diluxone-users-radius-sm);
+	text-align: center;
+	letter-spacing: .06em;
+}
+
+.diluxone-users-login--2fa { max-width: 34rem; }
+.diluxone-users-login--2fa #diluxone-users-2fa-code { font-size: 1.4em; letter-spacing: .3em; text-align: center; }
+
+/* ── Privacidad ─────────────────────────────────────────────────────── */
+
+/* The block that deletes the account is set apart from the one that
+   downloads: they are two very different things and cannot look alike. */
+.diluxone-users-panel--danger { border-color: color-mix( in srgb, var(--diluxone-users-danger) 35%, var(--diluxone-users-border) ); }
+.diluxone-users-panel--danger h3,
+.diluxone-users-account .diluxone-users-panel--danger h3 { color: var(--diluxone-users-danger); }
+
+.diluxone-users-list-plain { margin: 10px 0 14px; padding-left: 20px; }
+.diluxone-users-list-plain li { margin-bottom: 6px; }
+
+.diluxone-users-requests { margin-top: 16px; }
+.diluxone-users-requests__action { text-align: right; white-space: nowrap; }
+.diluxone-users-requests .diluxone-users-button { min-height: 36px; padding: 0 16px; font-size: .92em; }
+
+.diluxone-users-pill {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--diluxone-users-surface-alt);
+	color: var(--diluxone-users-muted);
+	font-size: .88em;
+	font-weight: 600;
+}
+/* The status colours are one light-scheme value whatever the ground, so the
+   text of a done and a failed pill is the status colour mixed with the text's
+   colour: the text reads on the ground, light or dark, and the mix takes the
+   green and the red towards it, keeping 4.5:1 in either scheme. */
+.diluxone-users-pill--ok { background: color-mix( in srgb, var(--diluxone-users-ok) 14%, transparent ); color: var(--diluxone-users-ok); color: color-mix( in srgb, var(--diluxone-users-ok) 55%, var(--diluxone-users-text) ); }
+.diluxone-users-pill--pending { background: color-mix( in srgb, var(--diluxone-users-accent) 12%, transparent ); color: var(--diluxone-users-accent); }
+.diluxone-users-pill--off { background: color-mix( in srgb, var(--diluxone-users-danger) 12%, transparent ); color: var(--diluxone-users-danger); color: color-mix( in srgb, var(--diluxone-users-danger) 55%, var(--diluxone-users-text) ); }
+
+.diluxone-users-handle-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* The air between the pieces comes from `gap`. The paragraph margins any
+   theme brings would add to it and leave gaps two lines tall. */
+.diluxone-users-handle-field > p { margin-block: 0; }
+.diluxone-users-handle-field > input { max-width: 26rem; }
+/* What it is and what it is not goes before the field: after it has been
+   typed it is no use at all. */
+.diluxone-users-handle__what { margin: 0; font-size: 0.9em; line-height: 1.55; color: var(--diluxone-users-muted); }
+.diluxone-users-handle__preview,
+.diluxone-users-handle__state { margin: 0; font-size: 0.9em; }
+.diluxone-users-handle__preview { color: var(--diluxone-users-muted); }
+.diluxone-users-handle__preview a { word-break: break-all; }
+.diluxone-users-handle__state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.diluxone-users-handle__notice { font-weight: 600; }
+.diluxone-users-handle__notice.is-free { color: var(--diluxone-users-ok); }
+.diluxone-users-handle__notice.is-taken { color: var(--diluxone-users-danger); }
+.diluxone-users-handle__notice.is-waiting { color: var(--diluxone-users-muted); font-weight: 400; }
+
+/* ── The last word ───────────────────────────────────────────────────────
+   Hidden means hidden. The browser's own rule for [hidden] carries the weight
+   of a bare tag, so any component here that gives itself a display — the tab
+   strip, the divider between two ways in — beat it and stayed on screen doing
+   nothing. Each of them answered it separately.
+
+   One rule instead, and last, for the same reason as its twin in the admin
+   sheet: a rule that takes something off the screen has to be able to outrank
+   the component that put it there, and coming last is how that is won without
+   an `!important`.
+
+   Nothing goes below this line. */
+.diluxone-users [hidden] { display: none; }
